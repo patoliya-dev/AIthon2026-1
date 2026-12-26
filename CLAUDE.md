@@ -10,6 +10,7 @@ This repo is an AI development workspace. One command, `/build-ticket <JIRA-KEY>
 | `.mcp.json` | Jira connection (MCP server `jira`). Credentials come from env vars, never from files in git. |
 | `.claude/agents/` | `analyst`, `developer`, `tester`, `reviewer` |
 | `.claude/skills/build-ticket/` | The full ticket-to-commit flow (orchestrator) |
+| `.claude/skills/close-ticket/` | Moves a ticket to Done after its PR is merged |
 | `.claude/skills/coding-standards/` | Stack, layout, conventions and test commands for apps |
 | `.claude/skills/openspec-*` | Spec workflow, added by OpenSpec (links into `.agents/skills/`) |
 | `.claude/hooks/guard.mjs` | Blocks code before spec approval, and commits before checks pass |
@@ -33,6 +34,7 @@ This repo is an AI development workspace. One command, `/build-ticket <JIRA-KEY>
 
 ```bash
 /build-ticket PROJ-123                                  # in Claude Code: run the whole flow
+/close-ticket PROJ-123                                  # after the PR is merged: move the ticket to Done
 ! node .claude/scripts/approve-spec.mjs <change-name>   # engineer approves a spec
 openspec list                                           # changes in flight
 openspec validate --all --strict                        # check all specs and changes
