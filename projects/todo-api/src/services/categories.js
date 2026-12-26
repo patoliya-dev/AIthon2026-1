@@ -12,6 +12,12 @@ export function categoryExists(db, id) {
   return db.prepare('SELECT 1 FROM categories WHERE id = ?').get(id) !== undefined;
 }
 
+export function getCategory(db, id) {
+  const row = db.prepare('SELECT id, name FROM categories WHERE id = ?').get(id);
+  if (!row) throw new HttpError(404, messages.categoryNotFound);
+  return toCategoryJson(row);
+}
+
 export function createCategory(db, name) {
   const nameKey = name.toLowerCase();
   const existing = db.prepare('SELECT 1 FROM categories WHERE name_key = ?').get(nameKey);
