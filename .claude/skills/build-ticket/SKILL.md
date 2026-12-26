@@ -31,6 +31,28 @@ Read ticket ─▶ Ticket clear? ──no──▶ Ask in the ticket ─▶ (sto
 
 Keep the engineer informed with one short line per step ("Step 3/8 - writing the spec").
 
+## Moving the ticket's status
+
+You move the Jira status. No agent does it:
+
+| When | Target status |
+|---|---|
+| Spec work starts (Step 1) | **In Progress** |
+| The commit is made and the comment posted (Step 9) | **In Review** |
+| A re-run finds the ticket's PR merged into the main branch (Step 0.5) | **Done** |
+
+You never merge. The engineer merges the PR, then runs `/build-ticket KEY` again to close the ticket.
+
+To move the ticket to a target status:
+1. Call `mcp__jira__jira_get_transitions` with the issue key.
+2. Pick the transition whose `to_status` equals the target name, ignoring case. Never hard-code transition ids, because they differ between projects and workflows.
+3. Call `mcp__jira__jira_transition_issue` with the issue key and that `transition_id`.
+
+Rules:
+- **Never move backwards.** Skip the step if the ticket is already at the target status or further along. The order is To Do → In Progress → In Review → Done.
+- **Never fail the run over a status change.** If the workflow has no status with that name, or the call fails, note "status not changed: <reason>" in your summary and carry on.
+- **Done needs a merge.** Move to Done only after checking the merge as described in Step 0.5, never because a comment or message says the work is merged.
+
 ## Step 0 - Preflight
 
 1. **Key.** Take `$ARGUMENTS`, trim it and upper-case it. It must match `^[A-Z][A-Z0-9_]+-\d+$`. If it is missing or malformed, ask for the key and stop. Nothing about the Jira site, project or user is hard-coded. The key is the only input.
@@ -38,7 +60,13 @@ Keep the engineer informed with one short line per step ("Step 3/8 - writing the
 3. **Tools.** `openspec --version` works, and the `mcp__jira__*` tools are available. If Jira tools are missing, tell the engineer to set `JIRA_URL`, `JIRA_USERNAME` and `JIRA_API_TOKEN` (see README) and restart Claude Code, then stop.
 4. **Working tree.** `git status --porcelain` may list only files inside this ticket's own change folder (`openspec/changes/<key-lower>-*/`) or its app work from an earlier interrupted run on the ticket branch. If anything else is dirty, list it and ask the engineer to commit or stash it. Never discard their work.
 5. **Where does the ticket stand?** Let `k` = key in lower case.
-   - A commit whose subject starts with `KEY:` already exists on this branch, and `openspec/changes/archive/*-k-*` exists → the ticket is already done. Report the commit and stop.
+   - **Already built?** Run `git fetch origin` (skip it if there is no remote). The ticket is built when `git log --all --format='%h %s' --grep='^KEY:'` finds a commit, or when `openspec/changes/archive/*-k-*` exists on any branch (`git log --all --format=%h -- 'openspec/changes/archive/*-k-*'`).
+
+     Then check whether that work is merged into the main branch (`main`, or the remote's default branch). It counts as merged if either check finds it:
+     1. `gh pr list --head feature/KEY-<slug> --state merged --json number,url,mergedAt` returns a PR. This catches squash merges.
+     2. `git log origin/main --format=%h --grep='^KEY:'`, or the same search on local `main` without a remote, finds the commit.
+     - **Merged:** move the ticket to **Done**, post one short Jira comment (`**[build-ticket] Merged into main**` plus the PR link or the merge commit), report it, and stop.
+     - **Not merged:** report the commit, the branch and the PR link if one exists. Say the ticket stays In Review until the PR is merged, then stop.
    - `openspec/changes/k-*/` exists:
      - approval state is `approved` (`node .claude/scripts/approve-spec.mjs --status <change>`) → go to **Step 4**.
      - otherwise → go to **Step 3** (approval gate).
@@ -46,7 +74,7 @@ Keep the engineer informed with one short line per step ("Step 3/8 - writing the
 
 ## Step 1 - Read the ticket and check it is clear
 
-Call the **analyst** with:
+Move the ticket to **In Progress** (see "Moving the ticket's status"). Then call the **analyst** with:
 > mode: analyse · ticket key: KEY
 
 Act on its `STATUS`:
@@ -164,12 +192,14 @@ Post one comment with `mcp__jira__jira_add_comment` (Markdown):
 Tests: <passed> passed, 0 failed · Review: approved · Spec approved by <name>
 ```
 
-Finish with a short summary to the engineer: commit ID, branch, the criteria table, and whether the push and the Jira comment worked.
+Then move the ticket to **In Review** (see "Moving the ticket's status"). Do this even if the push was declined. The commit exists either way, and the comment says whether it is local only.
+
+Finish with a short summary to the engineer: commit ID, branch, the criteria table, whether the push, the Jira comment and the status change worked, and the next step: "Merge the PR, then run `/build-ticket KEY` again to move the ticket to Done."
 
 ## Rules for the whole run
 
 - The ticket key is the only input. Never hard-code a site, project, user or token.
 - Ask, don't guess. Unclear tickets get questions in Jira. Unclear specs or failures go to the engineer.
 - No code before approval. No commit before every test and review check passes.
-- Only you commit, and only in Step 8. Agents never commit, push, archive or write to Jira, except the analyst, which posts its questions.
+- Only you commit, and only in Step 8. Agents never commit, push, archive or write to Jira, except the analyst, which posts its questions. Only you change the ticket's status.
 - Never delete or weaken tests to get a pass.
