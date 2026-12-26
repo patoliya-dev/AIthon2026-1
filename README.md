@@ -97,16 +97,77 @@ Create both tickets in your Jira project, then run them in order:
 
 Ticket 2 depends on ticket 1. Merge ticket 1's branch into `main` first, or answer "build on top" when `/build-ticket` asks.
 
+### Project tickets (KAN)
+
+Tickets built in this repo so far. Run the commands inside Claude Code, from the repo root.
+
+| Ticket | Summary | Build | After the PR is merged | Spec (archive) | Tests |
+|---|---|---|---|---|---|
+| KAN-6 | Create the base Todo API with categories and subtasks | `/build-ticket KAN-6` | `/close-ticket KAN-6` | `openspec/changes/archive/2026-12-26-kan-6-base-todo-api/` | `tests/kan-6.test.js` |
+| KAN-8 | Get a single category by id | `/build-ticket KAN-8` | `/close-ticket KAN-8` | `openspec/changes/archive/2026-12-26-kan-8-get-category-by-id/` | `tests/kan-8.test.js` |
+| KAN-9 | Overdue todos API (`GET /todos/overdue`) | `/build-ticket KAN-9` | `/close-ticket KAN-9` | `openspec/changes/archive/2026-12-26-kan-9-overdue-todos-api/` | `tests/kan-9.test.js` |
+
+KAN-9 is on the branch `feature/KAN-9-overdue-todos-api` until its PR is merged, so its spec and tests are not on `main` yet.
+
+A new ticket follows the same steps:
+
+```text
+> /build-ticket KAN-10                                   # 1. read ticket; answer any questions in Jira, then re-run
+> ! node .claude/scripts/approve-spec.mjs <change-name>  # 2. approve the spec (or run it in a terminal without "!")
+> approved                                               # 3. build, test, review, archive, commit, Jira comment
+> /close-ticket KAN-10                                   # 4. after the PR is merged: move the ticket to Done
+```
+
+> In the VS Code chat, `!` lines may be sent as a message instead of being run. If `approval.md` does not appear in the change folder, run the approve command in the integrated terminal instead.
+
 ## The app
 
 Stack (see [coding-standards](.claude/skills/coding-standards/SKILL.md)): Node.js 22, Express 5, built-in `node:sqlite` (one file, no server), Vitest + Supertest.
 
+### Run
+
 ```bash
-cd projects/todo-api && npm install && npm start   # install and start on http://localhost:8080
-cd projects/todo-api && npm test                   # run all tests
+cd projects/todo-api
+npm install          # once
+npm start            # http://localhost:8080
 ```
 
-The app folder does not exist until ticket 1 has run through `/build-ticket`.
+Data is stored in `projects/todo-api/data/todo.db`. The tables are created automatically on start; to reset, stop the app and delete that file. Override with `PORT=3000 npm start` or `DB_PATH=data/other.db npm start`.
+
+### Test
+
+All commands run from `projects/todo-api/`. Tests use an in-memory database, so they need no running server and never touch `data/todo.db`.
+
+```bash
+npm test                                       # full suite (what the commit guard runs)
+npx vitest run tests/kan-6.test.js             # one ticket's acceptance tests
+npx vitest run tests/kan-8.test.js             # ...
+npx vitest run tests/kan-9.test.js             # (on the KAN-9 branch until merged)
+npx vitest run tests/kan-8.test.js -t "AC2"    # one acceptance criterion of one ticket
+npx vitest run -t "AC1"                        # AC1 tests across every file
+npx vitest run tests/todos.test.js             # one module's unit tests
+npx vitest                                     # watch mode: re-runs on every file change
+```
+
+Acceptance tests are grouped as `describe('ACn - ...')`, so `-t "ACn"` picks one criterion. Each ticket's results are also recorded in `test-report.md` in its archived spec folder.
+
+| Test file | Covers |
+|---|---|
+| `kan-6.test.js`, `kan-8.test.js`, `kan-9.test.js` | Acceptance criteria of each ticket |
+| `todos.test.js`, `categories.test.js`, `subtasks.test.js` | Endpoint behaviour per resource |
+| `validation.test.js`, `errors.test.js` | Input validation and error responses |
+| `app.test.js`, `db.test.js`, `persistence.test.js` | App wiring, schema, data kept after restart |
+| `helpers.js` | Shared test setup (not a test file) |
+
+### Manual check
+
+```bash
+curl -s localhost:8080/todos
+curl -s -X POST localhost:8080/todos -H 'Content-Type: application/json' \
+  -d '{"title": "Prepare demo", "priority": "HIGH", "dueDate": "2026-12-31"}'
+```
+
+The full endpoint list is in [projects/todo-api/README.md](projects/todo-api/README.md).
 
 ## Workspace structure
 
