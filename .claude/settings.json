@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "enabledMcpjsonServers": ["jira"],
+  "permissions": {
+    "allow": [
+      "Skill(build-ticket)",
+      "Skill(coding-standards)",
+      "Skill(openspec-propose)",
+      "Skill(openspec-apply-change)",
+      "Skill(openspec-archive-change)",
+      "Skill(openspec-update-change)",
+      "Skill(openspec)",
+      "Bash(openspec:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git branch:*)",
+      "Bash(git switch:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git remote:*)",
+      "Bash(git config user.name)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(npm install:*)",
+      "Bash(npm ci:*)",
+      "Bash(npm test:*)",
+      "Bash(npm start:*)",
+      "Bash(npm run:*)",
+      "Bash(npm audit:*)",
+      "Bash(npx vitest:*)",
+      "Bash(node --check:*)",
+      "Bash(curl -s http://localhost:*)",
+      "Bash(curl -sS http://localhost:*)",
+      "Bash(curl http://localhost:*)",
+      "mcp__jira__jira_get_issue",
+      "mcp__jira__jira_search",
+      "mcp__jira__jira_search_fields",
+      "mcp__jira__jira_add_comment"
+    ],
+    "ask": [
+      "Bash(git push:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git commit --no-verify:*)",
+      "Bash(git commit --amend:*)",
+      "mcp__jira__jira_delete_issue",
+      "mcp__jira__jira_move_issue",
+      "mcp__jira__jira_batch_create_issues",
+      "mcp__jira__jira_edit_comment"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}

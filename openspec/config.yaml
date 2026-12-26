@@ -1,0 +1,42 @@
+schema: spec-driven
+skillsScope: project
+
+# Project context: applies to every artifact and to apply/archive.
+context: |
+  Every change comes from one Jira ticket and is driven by the /build-ticket skill.
+  The change name is the lower-case ticket key plus a short kebab-case slug,
+  for example proj-123-base-todo-api. The change folder also holds files that
+  are not OpenSpec artifacts: ticket.md (ticket snapshot), approval.md (engineer
+  approval), test-report.md (tester) and review.md (reviewer). Do not delete them.
+  The ticket's acceptance criteria are the contract. Keep their ids (AC1, AC2, ...)
+  wherever a criterion is referenced. Error messages, status codes, field names and
+  formats quoted in the ticket are copied exactly, never reworded.
+  Answers the engineer gave in Jira comments count as part of the ticket.
+  Applications live under projects/<app-name>/. The shared repo root holds no app code.
+
+rules:
+  proposal:
+    - Start the Why section with the Jira key and summary, for example "PROJ-123 - Create the base Todo API".
+    - List every acceptance criterion by id with a one-line restatement.
+    - Include an "Assumptions" section for minor details the ticket left open, and an "Out of scope" section copied from the ticket.
+  specs:
+    - Every acceptance criterion maps to at least one requirement, and the requirement text ends with its ids in brackets, for example "(AC1, AC5)".
+    - Every exact error message and status code in the ticket appears in at least one scenario, written verbatim.
+    - When a ticket changes behaviour an earlier ticket specified, use a MODIFIED requirement on the existing capability instead of adding a new capability.
+  design:
+    - Follow the coding-standards skill (.claude/skills/coding-standards/SKILL.md) for stack, folder layout and test commands. Record any deviation and why.
+    - Name which existing tests the change will affect and why.
+  tasks:
+    - Group tasks into numbered sections. Implementation sections come first and belong to the developer agent.
+    - The last section is titled "Acceptance tests" and belongs to the tester agent. It has one task per acceptance criterion, worded "ACn - <what the tests prove>".
+    - Do not add tasks for committing, pushing, archiving or Jira updates. The build-ticket skill does those.
+
+operations:
+  apply:
+    guidance:
+      - Work only on the approved change. If approval.md is missing from the change folder, stop.
+      - Never run git commit or git push during apply.
+      - Keep the existing test suite passing. Change an existing test only when a MODIFIED requirement in this change says that behaviour changed, and say which requirement in the test.
+  archive:
+    guidance:
+      - 'Archive only after test-report.md says "Result: PASS" and review.md says "Verdict: APPROVED".'
