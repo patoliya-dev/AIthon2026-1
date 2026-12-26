@@ -38,7 +38,7 @@ Read Jira ticket ─▶ Ticket clear? ──no──▶ Ask in the ticket ──
 | Review | `reviewer` agent | Spec match, quality, security, test integrity → `review.md` |
 | Fix failures | `developer` agent | Up to 3 rounds, then stop and ask the engineer |
 | Close, commit, report | `build-ticket` skill | `/openspec-archive-change`, `git commit`, Jira comment with commit ID |
-| Ticket status | `build-ticket` skill | **In Progress** when spec work starts → **In Review** after the commit → **Done** when a re-run finds the PR merged |
+| Ticket status | `build-ticket` skill | **In Progress** when spec work starts → **In Review** after the commit → **Done** when `/close-ticket` (or a `/build-ticket` re-run) finds the PR merged |
 
 ### Guard rails (enforced in code, not just in prompts)
 
@@ -86,7 +86,7 @@ Docker reads `.env` directly, so nothing needs to be exported. Variables exporte
   ... builds on feature/PROJ-1-base-todo-api, tests, reviews, fixes, archives, commits, comments on PROJ-1
 ```
 
-Re-running `/build-ticket <KEY>` at any point continues from where the ticket stands. After the PR is merged, run `/build-ticket <KEY>` once more: it confirms the merge (with `gh` or `git log origin/main`) and moves the ticket to **Done**. Statuses are matched by name in each project's workflow, never by a hard-coded id. If a project's workflow has no such status, that step is skipped.
+Re-running `/build-ticket <KEY>` at any point continues from where the ticket stands. After the PR is merged, run `/close-ticket <KEY>`: it only confirms the merge (with `gh` or `git log origin/main`), moves the ticket to **Done** and posts a comment. Running `/build-ticket <KEY>` once more does the same. Statuses are matched by name in each project's workflow, never by a hard-coded id. If a project's workflow has no such status, that step is skipped.
 
 ### Practice tickets
 
@@ -122,6 +122,7 @@ The app folder does not exist until ticket 1 has run through `/build-ticket`.
 │   ├── scripts/                    # approve-spec.mjs, spec-lib.mjs
 │   └── skills/
 │       ├── build-ticket/SKILL.md
+│       ├── close-ticket/SKILL.md
 │       ├── coding-standards/SKILL.md
 │       └── openspec-*/             # added by OpenSpec (links into .agents/skills/)
 ├── openspec/
@@ -137,6 +138,7 @@ The app folder does not exist until ticket 1 has run through `/build-ticket`.
 | Skill | Source | Purpose |
 |---|---|---|
 | `build-ticket` | Written by the team | Runs the full flow and calls the agents |
+| `close-ticket` | Written by the team | Moves a merged ticket to Done, nothing else |
 | `coding-standards` | Written by the team | Stack conventions, structure and test commands |
 | `openspec-propose` | OpenSpec 2.4.2 (`openspec init --tools claude`) | Writes the change: proposal, specs, design, tasks |
 | `openspec-apply-change` | OpenSpec 2.4.2 | Implements a change's tasks |

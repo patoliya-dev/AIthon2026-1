@@ -41,7 +41,7 @@ You move the Jira status. No agent does it:
 | The commit is made and the comment posted (Step 9) | **In Review** |
 | A re-run finds the ticket's PR merged into the main branch (Step 0.5) | **Done** |
 
-You never merge. The engineer merges the PR, then runs `/build-ticket KEY` again to close the ticket.
+You never merge. The engineer merges the PR, then runs `/close-ticket KEY` to close the ticket. Re-running `/build-ticket KEY` closes it too (Step 0.5).
 
 To move the ticket to a target status:
 1. Call `mcp__jira__jira_get_transitions` with the issue key.
@@ -194,7 +194,7 @@ Tests: <passed> passed, 0 failed · Review: approved · Spec approved by <name>
 
 Then move the ticket to **In Review** (see "Moving the ticket's status"). Do this even if the push was declined. The commit exists either way, and the comment says whether it is local only.
 
-Finish with a short summary to the engineer: commit ID, branch, the criteria table, whether the push, the Jira comment and the status change worked, and the next step: "Merge the PR, then run `/build-ticket KEY` again to move the ticket to Done."
+Finish with a short summary to the engineer: commit ID, branch, the criteria table, whether the push, the Jira comment and the status change worked, and the next step: "Merge the PR, then run `/close-ticket KEY` to move the ticket to Done."
 
 ## Rules for the whole run
 
