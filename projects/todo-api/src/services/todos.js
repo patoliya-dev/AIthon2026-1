@@ -51,8 +51,8 @@ export function getTodo(db, id) {
   return toTodoJson(row, subtaskRows(db, row.id));
 }
 
-export function listTodos(db) {
-  const rows = db.prepare('SELECT * FROM todos ORDER BY id').all();
+/** Serializes todo rows in order, attaching each todo's subtasks. */
+function withSubtasks(db, rows) {
   const byTodo = new Map();
   for (const subtask of db.prepare('SELECT id, todo_id, title, done FROM subtasks ORDER BY id').all()) {
     const list = byTodo.get(subtask.todo_id) ?? [];
@@ -60,6 +60,20 @@ export function listTodos(db) {
     byTodo.set(subtask.todo_id, list);
   }
   return rows.map((row) => toTodoJson(row, byTodo.get(row.id) ?? []));
+}
+
+export function listTodos(db) {
+  return withSubtasks(db, db.prepare('SELECT * FROM todos ORDER BY id').all());
+}
+
+/** Todos due before todayUtc (YYYY-MM-DD) that are not DONE, in creation order. */
+export function listOverdueTodos(db, todayUtc) {
+  const rows = db
+    .prepare(`SELECT * FROM todos
+      WHERE due_date IS NOT NULL AND due_date < ? AND status <> 'DONE'
+      ORDER BY id`)
+    .all(todayUtc);
+  return withSubtasks(db, rows);
 }
 
 export function createTodo(db, fields) {

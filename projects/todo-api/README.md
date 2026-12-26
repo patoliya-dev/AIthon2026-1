@@ -41,6 +41,7 @@ Every error response is `{"error": "<message>"}`.
 | DELETE | `/categories/{id}` | 204 |
 | POST | `/todos` | 201 and the todo |
 | GET | `/todos` | 200 and `{"data": [...], "total": n}`, in creation order |
+| GET | `/todos/overdue` | 200 and `{"data": [...], "total": n}`: todos due before today (UTC) that are not DONE, in creation order |
 | GET | `/todos/{id}` | 200 and the todo |
 | PATCH | `/todos/{id}` | 200 and the todo; changes only the fields sent |
 | DELETE | `/todos/{id}` | 204; also deletes its subtasks |

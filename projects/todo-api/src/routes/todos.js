@@ -14,6 +14,7 @@ import {
   createTodo,
   deleteTodo,
   getTodo,
+  listOverdueTodos,
   listTodos,
   requireTodoRow,
   updateTodo,
@@ -79,6 +80,13 @@ export function todosRouter(db) {
 
   router.get('/', (req, res) => {
     const data = listTodos(db);
+    res.json({ data, total: data.length });
+  });
+
+  // Registered before /:id so "overdue" is never parsed as a todo id.
+  router.get('/overdue', (req, res) => {
+    const todayUtc = new Date().toISOString().slice(0, 10);
+    const data = listOverdueTodos(db, todayUtc);
     res.json({ data, total: data.length });
   });
 
