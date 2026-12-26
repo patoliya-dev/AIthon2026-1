@@ -66,14 +66,13 @@ Read Jira ticket ─▶ Ticket clear? ──no──▶ Ask in the ticket ──
 
 ```bash
 git clone <team-repo> && cd <team-repo>
-cp .env.example .env            # fill in JIRA_URL, JIRA_USERNAME, JIRA_API_TOKEN
-set -a && source .env && set +a # load the Jira credentials into this shell
-claude                          # start Claude Code from the repo root
+cp .env.example .env            # fill in JIRA_URL, JIRA_USERNAME, JIRA_API_TOKEN (no quotes)
+claude                          # start Claude Code from the repo root (or open the folder in VS Code)
 ```
 
-On first start, check the Jira server with `/mcp`. It should list `jira` as connected. `.env` is git-ignored, and no Jira site, project or login is stored in the repo.
+Docker reads `.env` directly, so nothing needs to be exported. Variables exported in your shell override the file. On first start, check the Jira server with `/mcp`. It should list `jira` as connected. `.env` is git-ignored, and no Jira site, project or login is stored in the repo.
 
-> No Docker? Replace the `jira` entry in `.mcp.json` with `"command": "uvx", "args": ["mcp-atlassian"]` and keep the same `env` block. That needs [uv](https://docs.astral.sh/uv/).
+> No Docker? Replace the `jira` entry in `.mcp.json` with `"command": "uvx", "args": ["mcp-atlassian", "--env-file", ".env"]`. That needs [uv](https://docs.astral.sh/uv/).
 
 ## Running a ticket
 
