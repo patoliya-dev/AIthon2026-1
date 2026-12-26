@@ -36,7 +36,12 @@
       "mcp__jira__jira_get_issue",
       "mcp__jira__jira_search",
       "mcp__jira__jira_search_fields",
-      "mcp__jira__jira_add_comment"
+      "mcp__jira__jira_add_comment",
+      "mcp__jira__jira_get_transitions",
+      "mcp__jira__jira_transition_issue",
+      "Bash(git fetch:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr view:*)"
     ],
     "ask": [
       "Bash(git push:*)"

@@ -38,6 +38,7 @@ Read Jira ticket ─▶ Ticket clear? ──no──▶ Ask in the ticket ──
 | Review | `reviewer` agent | Spec match, quality, security, test integrity → `review.md` |
 | Fix failures | `developer` agent | Up to 3 rounds, then stop and ask the engineer |
 | Close, commit, report | `build-ticket` skill | `/openspec-archive-change`, `git commit`, Jira comment with commit ID |
+| Ticket status | `build-ticket` skill | **In Progress** when spec work starts → **In Review** after the commit → **Done** when a re-run finds the PR merged |
 
 ### Guard rails (enforced in code, not just in prompts)
 
@@ -85,7 +86,7 @@ Docker reads `.env` directly, so nothing needs to be exported. Variables exporte
   ... builds on feature/PROJ-1-base-todo-api, tests, reviews, fixes, archives, commits, comments on PROJ-1
 ```
 
-Re-running `/build-ticket <KEY>` at any point continues from where the ticket stands.
+Re-running `/build-ticket <KEY>` at any point continues from where the ticket stands. After the PR is merged, run `/build-ticket <KEY>` once more: it confirms the merge (with `gh` or `git log origin/main`) and moves the ticket to **Done**. Statuses are matched by name in each project's workflow, never by a hard-coded id. If a project's workflow has no such status, that step is skipped.
 
 ### Practice tickets
 
