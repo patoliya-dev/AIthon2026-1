@@ -38,6 +38,7 @@ Every error response is `{"error": "<message>"}`.
 |---|---|---|
 | POST | `/categories` | 201 and the category `{"id", "name"}` |
 | GET | `/categories` | 200 and `{"data": [...]}` |
+| GET | `/categories/{id}` | 200 and the category `{"id", "name"}` |
 | DELETE | `/categories/{id}` | 204 |
 | POST | `/todos` | 201 and the todo |
 | GET | `/todos` | 200 and `{"data": [...], "total": n}`, in creation order |
